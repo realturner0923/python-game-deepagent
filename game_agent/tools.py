@@ -18,9 +18,15 @@ def check_python(path: str) -> str:
     Accepts a virtual path such as /games/snake.py or a relative path
     such as games/snake.py. Does not execute the file.
     """
-    relative = path.strip().lstrip("/").replace("\\", "/")
-    if relative.startswith("games/"):
-        relative = relative[len("games/") :]
+    raw = path.strip().replace("\\", "/")
+    if raw.startswith("/"):
+        if not raw.startswith("/games/"):
+            return f"Refused: {path} is outside the games directory."
+        relative = raw[len("/games/") :]
+    elif raw.startswith("games/"):
+        relative = raw[len("games/") :]
+    else:
+        relative = raw
     candidate = (GAMES_DIR / relative).resolve()
     try:
         candidate.relative_to(GAMES_DIR.resolve())
